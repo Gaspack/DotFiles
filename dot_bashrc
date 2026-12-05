@@ -13,9 +13,9 @@ source "$OMARCHY_PATH/default/bash/rc"
 # Make an alias for invoking commands you use constantly
 # alias p='python'
 
-export SSH_AUTH_SOCK=/home/gaspaq/.ssh/pass-cli-agent.sock
+export SSH_AUTH_SOCK=/home/gaspaq/.ssh/proton-pass-agent.sock
 
-# Ensure pass-cli ssh-agent is running and git uses it
+# Ensure Proton Pass SSH agent is running and git uses it
 if ! ss -a | grep -q "$SSH_AUTH_SOCK"; then
-    pass-cli ssh-agent &
+    proton-pass ssh-agent &
 fi

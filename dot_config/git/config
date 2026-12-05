@@ -3,7 +3,7 @@
 	email = git@github.com
 
 [core]
-	sshCommand = ssh -i ~/.ssh/id_rsa
+	sshCommand = env SSH_AUTH_SOCK=/home/gaspaq/.ssh/proton-pass-agent.sock ssh
 
 [url "ssh://git@github.com/"]
 	insteadOf = https://github.com/
