@@ -13,4 +13,7 @@ source "$OMARCHY_PATH/default/bash/rc"
 # Make an alias for invoking commands you use constantly
 # alias p='python'
 
-export SSH_AUTH_SOCK=/home/gaspaq/.ssh/proton-pass-agent.socks
+export SSH_AUTH_SOCK=/home/gaspaq/.ssh/proton-pass-agent.sock
+
+# Git SSH wrapper to use Proton Pass agent
+alias git='SSH_AUTH_SOCK=/home/gaspaq/.ssh/proton-pass-agent.sock git'
