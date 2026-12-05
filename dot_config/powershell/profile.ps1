@@ -1,0 +1,1 @@
+$env:SSH_AUTH_SOCK = "/home/gaspaq/.ssh/proton-pass-agent.sock"

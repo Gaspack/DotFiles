@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+HOOK_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PSSCRIPTS_DIR="$HOOK_DIR/PSScripts"
+SUPPORT_FILE="$HOOK_DIR/SupportFiles/omarchy-hook"
+
+log() {
+    echo "[Omarchy Hook] $*"
+}
+
+warn() {
+    echo "[Omarchy Hook] WARNING: $*" >&2
+}
+
+install_powershell() {
+    if command -v pwsh >/dev/null 2>&1; then
+        log "PowerShell is already installed."
+        return 0
+    fi
+
+    log "PowerShell is not installed. Looking for an AUR helper..."
+
+    if command -v yay >/dev/null 2>&1; then
+        yay -S --needed --noconfirm powershell-bin
+    elif command -v paru >/dev/null 2>&1; then
+        paru -S --needed --noconfirm powershell-bin
+    else
+        warn "Neither yay nor paru is installed."
+        warn "Install PowerShell manually using the AUR."
+        return 1
+    fi
+
+    if ! command -v pwsh >/dev/null 2>&1; then
+        warn "PowerShell installation failed."
+        return 1
+    fi
+
+    log "PowerShell installed successfully: $(command -v pwsh)"
+}
+
+
+set_default_shell() {
+    local pwsh_bin current_shell
+
+    pwsh_bin="$(command -v pwsh)" || {
+        warn "PowerShell executable not found."
+        return 1
+    }
+
+    if ! grep -Fxq "$pwsh_bin" /etc/shells; then
+        log "Adding PowerShell to /etc/shells..."
+        echo "$pwsh_bin" | tee -a /etc/shells >/dev/null
+    fi
+
+    current_shell="$(getent passwd "$USER" | cut -d: -f7)"
+
+    if [[ "$current_shell" != "$pwsh_bin" ]]; then
+        log "Changing default shell to PowerShell..."
+        chsh -s "$pwsh_bin" "$USER" ||
+            usermod --shell "$pwsh_bin" "$USER"
+    else
+        log "PowerShell is already the default shell."
+    fi
+}
+
+run_ps_scripts() {
+    if ! command -v pwsh >/dev/null 2>&1; then
+        warn "PowerShell unavailable. Skipping scripts."
+        return 0
+    fi
+
+    if [[ ! -d "$PSSCRIPTS_DIR" ]]; then
+        log "No PSScripts directory found. Skipping."
+        return 0
+    fi
+
+    while IFS= read -r -d '' script; do
+        log "Running PowerShell script: $script"
+
+        if ! pwsh -NoProfile -NonInteractive -File "$script"; then
+            warn "Failed to execute $script"
+        fi
+    done < <(find "$PSSCRIPTS_DIR" -maxdepth 1 -type f -name "*.ps1" -print0)
+}
+
+update_omarchy_hook() {
+    if ! command -v pwsh >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if [[ ! -f "$SUPPORT_FILE" ]]; then
+        warn "Support file not found: $SUPPORT_FILE"
+        return 0
+    fi
+
+    log "Updating /usr/bin/omarchy-hook..."
+
+    sudo install -m 755 "$SUPPORT_FILE" /usr/bin/omarchy-hook
+
+    log "Omarchy hook updated successfully."
+}
+
+
+main() {
+    log "Starting post-update hook..."
+
+    install_powershell
+
+    set_default_shell
+
+    # Execute custom PowerShell scripts.
+    # run_ps_scripts 2
+
+    update_omarchy_hook
+
+    log "Post-update hook completed."
+
+    echo
+    log "PowerShell is configured as your default login shell."
+    warn "You must log out and log back in for the change to take effect."
+    echo
+
+}
+
+main "$@"
+

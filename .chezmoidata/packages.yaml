@@ -1,0 +1,14 @@
+# Additions on top of a stock Omarchy install (omarchy-base.packages).
+# 1Password and chezmoi are installed by hand before the first apply (README).
+# Base-system and channel packages (sudo, mkinitcpio, efibootmgr, omarchy-keyring,
+# omarchy-dev, omarchy-settings-dev) are left to the installer and `omarchy` itself.
+packages:
+  pacman:
+    - proton-vpn-gtk-app
+    - visual-studio-code-bin
+    - chezmoi
+    - ghostty
+  aur:
+    - powershell-bin
+    - icaclient
+    - brave-origin-bin

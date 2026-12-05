@@ -1,0 +1,50 @@
+#!/bin/bash
+
+# omarchy:summary=Run a named hook from ~/.config/omarchy/hooks/<name> and ~/.config/omarchy/hooks/<name>.d/.
+# omarchy:args=[name] [args...]
+
+set -e
+
+if (( $# < 1 )); then
+  echo "Usage: omarchy-hook [name] [args...]" >&2
+  exit 1
+fi
+
+# Execute a hook file with appropriate interpreter
+run_hook() {
+  local hook_file=$1
+  shift
+  
+  if [[ -x $hook_file ]]; then
+    # Executable: run directly so the kernel honors the shebang
+    "$hook_file" "$@"
+  else
+    # Check shebang to determine interpreter
+    local first_line
+    first_line=$(head -n1 "$hook_file" 2>/dev/null || true)
+    if [[ $first_line == *"pwsh"* ]]; then
+      pwsh "$hook_file" "$@"
+    else
+      bash "$hook_file" "$@"
+    fi
+  fi
+}
+
+HOOK=$1
+HOOK_PATH="$HOME/.config/omarchy/hooks/$HOOK"
+HOOK_DIR="$HOOK_PATH.d"
+shift
+
+# Run primary hook file if it exists
+if [[ -f $HOOK_PATH ]]; then
+  run_hook "$HOOK_PATH" "$@" || echo "Hook failed: $HOOK_PATH" >&2
+fi
+
+# Run hooks from hooks.d directory
+if [[ -d $HOOK_DIR ]]; then
+  for hook in "$HOOK_DIR"/*; do
+    [[ -f $hook ]] || continue
+    [[ $hook == *.sample ]] && continue
+    run_hook "$hook" "$@" || echo "Hook failed: $hook" >&2
+  done
+fi

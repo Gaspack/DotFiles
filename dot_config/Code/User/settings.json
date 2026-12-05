@@ -1,0 +1,16 @@
+{ 
+    "workbench.colorTheme": "Omarchy",
+"update.mode": "none",
+"[lua]": {
+    "editor.formatOnSave":true,
+    "editor.quickSuggestions": {
+        "comments": "inline",
+        "other": "on",
+        "strings": "on"
+    },
+    "editor.semanticHighlighting.enabled": true
+}
+
+}
+
+

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+echo "Brave Permissions"
+destination='/etc/brave/policies/managed'
+source="{{ .chezmoi.homeDir }}/.config/brave/browserextensions.json"
+target="$destination/browserextensions.json"
+
+if [[ -f "$source" ]]; then
+    if [[ ! -d "$destination" ]]; then
+        sudo -A mkdir -p "$destination"
+    fi
+    sudo -A ln -sfn -- "$source" "$target"
+    echo "Linked $target -> $source"
+else
+    echo "Warning: Source file not found at $source"
+fi
+
+sudo reboot
