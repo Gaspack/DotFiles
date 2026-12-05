@@ -2,19 +2,46 @@
 
 set -Eeuo pipefail
 
-echo "Brave Permissions"
+LOG_FILE="{{ .chezmoi.homeDir }}/chezmoi-install.log"
+
+log() {
+    local timestamp
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo "[Chezmoi] [$timestamp] $*" | tee -a "$LOG_FILE"
+}
+
+warn() {
+    local timestamp
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo "[Chezmoi] [$timestamp] WARNING: $*" | tee -a "$LOG_FILE" >&2
+}
+
+
+log "Starting setup tasks..."
+
+log "Configuring Brave Permissions"
 destination='/etc/brave/policies/managed'
 source="{{ .chezmoi.homeDir }}/.config/brave/browserextensions.json"
 target="$destination/browserextensions.json"
 
 if [[ -f "$source" ]]; then
     if [[ ! -d "$destination" ]]; then
-        sudo -A mkdir -p "$destination"
+        log "Creating directory: $destination"
+        sudo -A mkdir -p "$destination" || {
+            warn "Failed to create directory $destination"
+        }
     fi
-    sudo -A ln -sfn -- "$source" "$target"
-    echo "Linked $target -> $source"
+    log "Linking $target -> $source"
+    sudo -A ln -sfn -- "$source" "$target" || {
+        warn "Failed to create symlink $target"
+    }
+    log "Successfully linked $target"
 else
-    echo "Warning: Source file not found at $source"
+    warn "Source file not found at $source"
 fi
 
-sudo reboot
+log "Setup tasks completed"
+
+log "Rebooting in 10 seconds... Press Ctrl+C to cancel"
+sleep 10
+sudo -A reboot

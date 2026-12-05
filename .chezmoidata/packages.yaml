@@ -8,7 +8,9 @@ packages:
     - visual-studio-code-bin
     - chezmoi
     - ghostty
+    - obsidian
   aur:
+    - brave-origin-bin
     - powershell-bin
     - icaclient
-    - brave-origin-bin
+

@@ -106,27 +106,28 @@ setup_chezmoi_reapply_service() {
     tee ~/.config/systemd/user/chezmoi-reapply.service > /dev/null << 'SYSTEMD_EOF'
 [Unit]
 Description=Reapply chezmoi configuration after reboot
-After=network-online.target
-Wants=network-online.target
+After=graphical-session.target
+Wants=graphical-session.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/chezmoi apply
+ExecStart=/usr/bin/chezmoi apply --exclude=scripts
+ExecStartPost=/usr/lib/powershell-7/pwsh -NoProfile -File %h/.local/share/chezmoi/run_once_after_updatedefaults.ps1
 ExecStartPost=/usr/bin/systemctl --user disable chezmoi-reapply.service
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
 SYSTEMD_EOF
 
     log "Enabling chezmoi-reapply user service..."
-    systemctl --user enable chezmoi-reapply.service
     systemctl --user daemon-reload
+    systemctl --user enable chezmoi-reapply.service
     
     log "chezmoi-reapply service setup complete."
     log "========================================"
     log "Installation completed at $(date)"
     log "========================================"
-    log "Rebooting now..."
+
 }
 
 
