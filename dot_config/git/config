@@ -1,6 +1,6 @@
 [user]
 	name = Gaspack
-	email = your-email@example.com
+	email = git@github.com
 
 [core]
 	sshCommand = ssh -i ~/.ssh/id_rsa
